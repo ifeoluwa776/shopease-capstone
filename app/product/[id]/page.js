@@ -1,79 +1,195 @@
-'use client';
-import React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { products } from "../../../data/products";
-import { useCart } from "../../../context/CartContext";
+import { FaStar, FaArrowLeft } from "react-icons/fa";
 import { notFound } from "next/navigation";
+import AddToCartButton from "./AddToCartButton";
 
-export default function ProductDetailPage({ params }) {
-  const resolvedParams = React.use(params);
-  const product = products.find((p) => p.id === parseInt(resolvedParams.id));
-  const { addToCart } = useCart();
 
-  if (!product) { notFound(); }
-  const fakeOriginalPrice = product.price * 1.35;
-
-  return (
-    <div style={{ backgroundColor: "#f1f1f2", minHeight: "100vh", padding: "24px 16px", fontFamily: "sans-serif" }}>
-      <div style={{ maxWidth: "1000px", margin: "0 auto", textAlign: "left" }}>
-        
-        <Link href="/" style={{ fontSize: "12px", fontWeight: "bold", color: "#f68b1e", textDecoration: "none", textTransform: "uppercase" }}>
-          ← Back to Marketplace
-        </Link>
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "24px", backgroundColor: "#ffffff", padding: "24px", borderRadius: "4px", border: "1px solid #e5e7eb", marginTop: "12px" }}>
-          
-          {/* Image Box */}
-          <div style={{ flex: "1", minWidth: "300px", backgroundColor: "#ffffff", border: "1px solid #f1f1f2", borderRadius: "4px", padding: "16px", display: "flex", alignItems: "center", justifyContent: "center", aspectRatio: "1/1" }}>
-            <img src={product.image} alt={product.title} style={{ maxWidth: "100%", maxHeight: "350px", objectFit: "contain" }} />
-          </div>
-
-          {/* Specs Box */}
-          <div style={{ flex: "1", minWidth: "300px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            <span style={{ fontSize: "10px", fontWeight: "bold", color: "#ffffff", backgroundColor: "#75757a", padding: "2px 6px", borderRadius: "2px", alignSelf: "start", textTransform: "uppercase" }}>
-              {product.category}
-            </span>
-            <h1 style={{ fontSize: "20px", fontWeight: "bold", color: "#282828" , margin: "8px 0" }}>{product.title}</h1>
-            
-            <div style={{ display: "flex", alignItems: "center", gap: "4px", marginBottom: "16px" }}>
-              <span style={{ color: "#f68b1e" }}>★</span>
-              <span style={{ fontSize: "12px", color: "#75757a" }}>{product.rating} / 5 Ratings</span>
-            </div>
-
-            {/* Pricing Box */}
-            <div style={{ backgroundColor: "#fdf8f4", padding: "16px", borderRadius: "4px", border: "1px solid #ffe8d6", marginBottom: "20px" }}>
-              <div style={{ fontSize: "24px", fontWeight: "900", color: "#282828" }}>${product.price.toFixed(2)}</div>
-              <div style={{ display: "flex", gap: "8px", fontSize: "12px", color: "#75757a", marginTop: "4px" }}>
-                <span style={{ textDecoration: "line-through" }}>${fakeOriginalPrice.toFixed(2)}</span>
-                <span style={{ color: "#f68b1e", fontWeight: "bold" }}>-25%</span>
-              </div>
-            </div>
-
-            <div style={{ marginBottom: "20px" }}>
-              <h4 style={{ fontSize: "12px", color: "#75757a", margin: "0 0 4px 0", textTransform: "uppercase" }}>Description</h4>
-              <p style={{ fontSize: "14px", color: "#666", lineHeight: "1.5", margin: 0 }}>{product.description}</p>
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "20px" }}>
-              <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: product.inStock ? "#2e7d32" : "#c62828" }}></span>
-              <span style={{ fontSize: "11px", fontWeight: "bold", color: "#555" }}>{product.inStock ? "IN STOCK" : "OUT OF STOCK"}</span>
-            </div>
-
-            <button 
-              onClick={() => addToCart(product)}
-              disabled={!product.inStock}
-              style={{ width: "100%", padding: "14px 0", borderRadius: "4px", fontWeight: "bold", fontSize: "14px", textTransform: "uppercase", cursor: product.inStock ? "pointer" : "not-allowed", border: "none", color: "#ffffff", backgroundColor: product.inStock ? "#f68b1e" : "#e5e7eb" }}
-            >
-              {product.inStock ? "🛒 Add to Cart" : "Unavailable"}
-            </button>
-          </div>
-
-        </div>
-      </div>
-    </div>
+async function getProduct(id) {
+  const res = await fetch(
+    `https://dummyjson.com/products/${id}`
   );
+
+  if (!res.ok) {
+    return null;
+  }
+
+  const data = await res.json();
+
+  return {
+    id: data.id,
+    title: data.title,
+    description: data.description,
+    price: data.price,
+    category: data.category,
+    image: data.images[0],
+    rating: data.rating,
+    inStock: data.stock > 0,
+  };
 }
 
 
+export default async function ProductDetailPage({ params }) {
+
+  const { id } = await params;
+
+  const product = await getProduct(id);
 
 
+  if (!product) {
+    notFound();
+  }
+
+
+  const originalPrice = product.price * 1.35;
+
+
+  return (
+    <div className="bg-gray-100 py-10">
+
+      <div className="mx-auto max-w-7xl px-4">
+
+
+        <Link
+          href="/"
+          className="mb-6 inline-flex items-center gap-2 text-orange-500 font-semibold hover:underline"
+        >
+          <FaArrowLeft />
+          Back to Products
+        </Link>
+
+
+
+        <div className="grid gap-10 rounded-2xl bg-white p-8 shadow-lg md:grid-cols-2">
+
+
+          {/* Product Image */}
+          <div className="flex items-center justify-center rounded-xl bg-gray-50 p-8">
+
+            <Image
+              src={product.image}
+              alt={product.title}
+              width={450}
+              height={450}
+              className="object-contain"
+            />
+
+          </div>
+
+
+
+
+          {/* Product Info */}
+          <div>
+
+
+            <span className="rounded-full bg-orange-100 px-3 py-1 text-sm font-semibold uppercase text-orange-600">
+              {product.category}
+            </span>
+
+
+
+            <h1 className="mt-4 text-3xl font-bold text-gray-800">
+              {product.title}
+            </h1>
+
+
+
+
+            <div className="mt-4 flex items-center gap-2">
+
+              <FaStar className="text-yellow-400" />
+
+              <span className="font-medium text-gray-700">
+                {product.rating} / 5
+              </span>
+
+            </div>
+
+
+
+
+
+            <div className="mt-6">
+
+              <h2 className="text-4xl font-bold text-orange-500">
+                ${product.price.toFixed(2)}
+              </h2>
+
+
+
+              <div className="mt-2 flex items-center gap-3">
+
+                <span className="text-lg text-gray-400 line-through">
+                  ${originalPrice.toFixed(2)}
+                </span>
+
+
+                <span className="rounded bg-green-100 px-2 py-1 text-sm font-semibold text-green-700">
+                  Save 25%
+                </span>
+
+              </div>
+
+            </div>
+
+
+
+
+
+            <div className="mt-8">
+
+              <h3 className="mb-2 text-lg font-semibold">
+                Product Description
+              </h3>
+
+
+              <p className="leading-7 text-gray-600">
+                {product.description}
+              </p>
+
+            </div>
+
+
+
+
+
+
+            <div className="mt-6">
+
+              {product.inStock ? (
+
+                <span className="rounded-full bg-green-100 px-4 py-2 text-green-700 font-medium">
+                  ✅ In Stock
+                </span>
+
+              ) : (
+
+                <span className="rounded-full bg-red-100 px-4 py-2 text-red-700 font-medium">
+                  ❌ Out of Stock
+                </span>
+
+              )}
+
+            </div>
+
+
+
+
+
+            <AddToCartButton product={product} />
+
+
+
+          </div>
+
+
+        </div>
+
+
+      </div>
+
+
+    </div>
+  );
+}

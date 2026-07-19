@@ -1,91 +1,78 @@
-'use client';
-import React from "react";
+"use client";
+
 import Link from "next/link";
+import Image from "next/image";
+import { FaStar, FaShoppingCart } from "react-icons/fa";
 
 export default function ProductCard({ product }) {
   const { id, title, price, image, category, rating, inStock } = product;
-  const fakeOriginalPrice = price * 1.35;
+
+  const originalPrice = price * 1.35;
 
   return (
-    <div style={{ backgroundColor: "#ffffff", borderRadius: "4px", border: "1px solid #e5e7eb", display: "flex", flexDirection: "column", height: "100%", position: "relative", boxSizing: "border-box" }}>
-      
-      {/* Category Ribbon */}
-      <span style={{ position: "absolute", top: "8px", left: "8px", zIndex: "10", fontSize: "9px", fontWeight: "bold", textTransform: "uppercase", backgroundColor: "#ffffff", color: "#75757a", padding: "2px 6px", borderRadius: "2px", border: "1px solid #e5e7eb" }}>
-        {category}
-      </span>
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
 
-      {/* Pure Local Image Container Block */}
-      <div style={{ 
-        width: "100%", 
-        aspectRatio: "1/1", 
-        backgroundColor: "#ffffff", 
-        display: "flex", 
-        alignItems: "center", 
-        justifyContent: "center", 
-        overflow: "hidden", 
-        borderBottom: "1px solid #f1f1f2",
-        position: "relative",
-        padding: "12px",
-        boxSizing: "border-box"
-      }}>
-        <img 
-          src={image} 
-          alt={title}
-          style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
-        />
+      {/* Product Image */}
+      <div className="relative h-48 bg-gray-50">
 
+        {/* Category Badge */}
+        <span className="absolute left-3 top-3 z-10 rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold uppercase text-orange-600">
+          {category}
+        </span>
+
+        {/* Out of Stock Overlay */}
         {!inStock && (
-          <div style={{ position: "absolute", inset: 0, backgroundColor: "rgba(255,255,255,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: "10" }}>
-            <span style={{ fontSize: "11px", fontWeight: "bold", color: "#d93838", backgroundColor: "#fde8e8", border: "1px solid #f8b4b4", padding: "4px 8px", borderRadius: "4px", textTransform: "uppercase" }}>
-              OUT OF STOCK
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/80">
+            <span className="rounded-md bg-red-100 px-3 py-2 text-sm font-semibold text-red-600">
+              Out of Stock
             </span>
           </div>
         )}
+
+        <Image
+          src={image}
+          alt={title}
+          fill
+          className="object-contain p-4 transition duration-300 hover:scale-105"
+        />
       </div>
 
-      {/* Info Container */}
-      <div style={{ padding: "12px", display: "flex", flexDirection: "column", flexGrow: "1", textAlign: "left" }}>
-        <Link href={`/product/${id}`} style={{ textDecoration: "none", color: "#282828" }}>
-          <h3 style={{ fontSize: "14px", fontWeight: "normal", lineHeight: "1.3", margin: "0 0 8px 0", height: "36px", overflow: "hidden" }}>
+      {/* Product Details */}
+      <div className="flex flex-col p-5">
+
+        <Link href={`/product/${id}`}>
+          <h3 className="mb-2 cursor-pointer text-base font-medium text-gray-800 hover:text-orange-500">
             {title}
           </h3>
         </Link>
 
-        {/* Pricing Layout */}
-        <div style={{ display: "flex", flexDirection: "column", marginTop: "4px" }}>
-          <span style={{ fontSize: "16px", fontWeight: "bold", color: "#282828" }}>
+        {/* Price */}
+        <div className="flex items-center gap-2">
+          <span className="text-xl font-bold text-orange-500">
             ${price.toFixed(2)}
           </span>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "11px", color: "#75757a", marginTop: "2px" }}>
-            <span style={{ textDecoration: "line-through" }}>${fakeOriginalPrice.toFixed(2)}</span>
-            <span style={{ color: "#f68b1e", backgroundColor: "#ffe8d6", padding: "0 4px", borderRadius: "2px", fontWeight: "bold" }}>-25%</span>
-          </div>
+
+          <span className="text-sm text-gray-400 line-through">
+            ${originalPrice.toFixed(2)}
+          </span>
         </div>
 
-        {/* Rating Block */}
-        <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "8px" }}>
-          <span style={{ color: "#f68b1e", fontSize: "12px" }}>★</span>
-          <span style={{ fontSize: "11px", color: "#75757a", fontWeight: "500" }}>{rating} / 5</span>
+        {/* Rating */}
+        <div className="mt-2 flex items-center gap-1">
+          <FaStar className="text-yellow-400" />
+          <span className="text-sm text-gray-600">{rating}</span>
         </div>
 
-        {/* Action Button */}
-        <div style={{ marginTop: "auto", paddingTop: "12px" }}>
-          <Link 
-            href={`./product/${id}`}
-            style={{ display: "block", width: "100%", textAlign: "center", fontSize: "12px", fontWeight: "bold", color: "#ffffff", backgroundColor: "#f68b1e", padding: "8px 0", borderRadius: "4px", textDecoration: "none", textTransform: "uppercase" }}
-          >
-            Buy Now
-          </Link>
-        </div>
+        {/* Button */}
+        <Link
+          href={`/product/${id}`}
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 py-3 font-semibold text-white transition hover:bg-orange-600"
+        >
+          <FaShoppingCart />
+          View Product
+        </Link>
+
       </div>
-
     </div>
   );
 }
-
-
-
-
-
-
-

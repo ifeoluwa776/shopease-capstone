@@ -1,50 +1,86 @@
-import React from "react";
-import { products } from "../data/products"; // Ensure it has exactly two dots (../)
 import ProductCard from "../components/ProductCard";
 
-export default function HomePage() {
+async function getProducts() {
+  const res = await fetch("https://dummyjson.com/products");
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch products");
+  }
+
+  const data = await res.json();
+
+return data.products.map((product) => ({
+  id: product.id,
+  title: product.title,
+  description: product.description,
+  price: product.price,
+  category: product.category,
+  image: product.images[0],
+  rating: product.rating,
+  inStock: product.stock > 0,
+}));
+}
+
+export default async function HomePage() {
+  const products = await getProducts();
   return (
-    <div style={{ backgroundColor: "#f1f1f2", minHeight: "100vh", padding: "16px", fontFamily: "Roboto, system-ui, sans-serif" }}>
-      <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-        
-        {/* Jumia Style Sales Banner */}
-        <div style={{ backgroundColor: "#ffffff", borderRadius: "4px", padding: "24px", marginBottom: "16px", border: "1px solid #e5e7eb", display: "flex", justifyContent: "between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
-          <div style={{ flex: "1", minWidth: "250px" }}>
-            <span style={{ fontSize: "10px", fontWeight: "bold", color: "#ffffff", backgroundColor: "#f68b1e", padding: "2px 6px", borderRadius: "2px" }}>
-              OFFICIAL STORE
-            </span>
-            <h1 style={{ fontSize: "22px", fontWeight: "bold", color: "#282828", margin: "12px 0 4px 0" }}>
-              ShopEase Flash Sales & Mega Deals!
-            </h1>
-            <p style={{ fontSize: "13px", color: "#75757a", margin: 0 }}>
-              Free shipping on thousands of local essentials. Best prices guaranteed.
-            </p>
+    <div className="bg-gray-100 py-8">
+      <div className="container-custom">
+
+        {/* Hero Banner */}
+        <section className="mb-8 overflow-hidden rounded-xl bg-gradient-to-r from-orange-500 to-orange-400 text-white shadow-lg">
+          <div className="flex flex-col items-center justify-between gap-6 p-8 md:flex-row">
+
+            <div className="max-w-xl">
+              <span className="inline-block rounded-full bg-white px-3 py-1 text-sm font-semibold text-orange-500">
+                Official Store
+              </span>
+
+              <h1 className="mt-4 text-4xl font-bold leading-tight">
+                Shop Smarter with ShopEase
+              </h1>
+
+              <p className="mt-3 text-orange-100">
+                Discover quality products at amazing prices. Enjoy fast
+                delivery, secure shopping and exciting deals every day.
+              </p>
+
+              <button className="mt-6 rounded-lg bg-white px-6 py-3 font-semibold text-orange-500 transition hover:bg-gray-100">
+                Shop Now
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-white/10 p-6 text-center">
+              <p className="text-lg">🔥 Flash Sale</p>
+              <h2 className="mt-2 text-5xl font-bold">50% OFF</h2>
+              <p className="mt-2">Selected Items</p>
+            </div>
+
           </div>
-          <div style={{ backgroundColor: "#f68b1e", color: "#ffffff", fontWeight: "900", padding: "12px 24px", borderRadius: "4px", fontSize: "16px", textTransform: "uppercase" }}>
-            Up to 50% OFF
-          </div>
+        </section>
+
+        {/* Section Header */}
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="text-2xl font-bold text-gray-800">
+            Top Deals For You
+          </h2>
+
+          <span className="text-sm text-gray-500">
+            {products.length} Products
+          </span>
         </div>
 
-        {/* Product Grid Area Container */}
-        <div style={{ backgroundColor: "#ffffff", borderRadius: "4px", padding: "16px", border: "1px solid #e5e7eb" }}>
-          <div style={{ borderBottom: "1px solid #f1f1f2", paddingBottom: "12px", marginBottom: "16px" }}>
-            <h2 style={{ fontSize: "15px", fontWeight: "bold", color: "#282828", textTransform: "uppercase", margin: 0 }}>
-              Top Deals For You
-            </h2>
-          </div>
-
-          {/* Hardcoded Flex/Grid Layout that doesn't need Tailwind */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", justifyContent: "start" }}>
-            {products.map((product) => (
-              <div key={product.id} style={{ width: "calc(25% - 12px)", minWidth: "240px", flexGrow: "1" }}>
-                <ProductCard product={product} />
-              </div>
-            ))}
-          </div>
+        {/* Products */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+            />
+          ))}
         </div>
 
       </div>
     </div>
   );
 }
-
