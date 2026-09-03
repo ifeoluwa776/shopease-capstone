@@ -14,7 +14,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-md border-b border-gray-200">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
+      <div className="mx-auto grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center px-4">
 
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
@@ -49,7 +49,7 @@ export default function Navbar() {
 
 
         {/* Cart */}
-        <Link href="/cart">
+        <Link href="/cart" className="justify-self-end">
 
           <div className="relative flex cursor-pointer items-center gap-2 rounded-full bg-orange-500 px-5 py-2 text-white transition hover:bg-orange-600">
 
